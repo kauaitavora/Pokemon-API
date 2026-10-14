@@ -11,7 +11,11 @@
                  {:type :pokemon/invalid-id})))
     id))
 
-(defn make-handlers [list-pokemons create-pokemon find-pokemon update-pokemon delete-pokemon]
+(defn make-handlers 
+  [list-pokemons create-pokemon 
+   find-pokemon update-pokemon 
+   delete-pokemon create-trainer]
+
   {:list-pokemons
    (fn [request]
      (let [type-filter (get-in request [:query-params "type"])
@@ -54,5 +58,16 @@
      (let [id (find-pokemon-by-id-helper request)]
        (delete-pokemon id)
        {:status 204}))
+    
+   :create-trainer
+   (fn [request]
+    (let [payload (json/read-value
+                  (:body request)
+                  json/keyword-keys-object-mapper)
+          trainer (create-trainer payload)]
+      
+      {:status 201
+       :headers {"Content-Type" "application/json"}
+       :body (json/write-value-as-string trainer)}))
   }
 )

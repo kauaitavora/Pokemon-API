@@ -5,4 +5,5 @@
   (find-pokemon-by-id [this id])
   (create-pokemon [this pokemon])
   (delete-pokemon [this id])
-  (update-pokemon [this id pokemon]))
+  (update-pokemon [this id pokemon])
+  (create-trainer [this trainer]))

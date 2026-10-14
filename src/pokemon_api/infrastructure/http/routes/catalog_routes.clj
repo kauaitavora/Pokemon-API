@@ -1,7 +1,7 @@
 (ns pokemon-api.infrastructure.http.routes.catalog-routes
   (:require
-   [pokemon-api.domain.entities.pokemon :as pokemon]))
-
+   [pokemon-api.domain.entities.pokemon :as pokemon]
+   [pokemon-api.infrastructure.schemas.trainer-schema :as trainer]))
 
 (defn routes [handlers]
   [["/api/v1/pokemons"
@@ -48,4 +48,14 @@
      {:summary "Delete a Pokemon"
       :responses
       {204 {:description "Pokemon deleted"}}
-      :handler (:delete-pokemon handlers)}}]])
+      :handler (:delete-pokemon handlers)}}]
+   
+   ["/api/v1/trainers"
+    {:post
+     {:summary "Create a trainer"
+      :parameters {:body trainer/trainer-input-schema}
+      :responses
+      {201 {:description "Created trainer"
+            :body trainer/trainer-schema}}
+      :handler (:create-trainer handlers)}}] 
+])

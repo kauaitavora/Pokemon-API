@@ -15,7 +15,11 @@
                  ;; schema / validation
                  [metosin/malli "0.19.1"]
                  ;; openapi / swagger ui
-                 [fi.metosin/reitit-openapi "0.11.0-rc1"]]
+                 [fi.metosin/reitit-openapi "0.11.0-rc1"]
+                 ;; database
+                 [com.github.seancorfield/next.jdbc "1.3.1093"]
+                 [org.postgresql/postgresql "42.7.14"]
+                 [com.github.seancorfield/honeysql "2.7.1479"]]
 
 
   :main ^:skip-aot pokemon-api.core
