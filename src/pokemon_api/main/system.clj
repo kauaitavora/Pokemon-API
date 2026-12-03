@@ -7,49 +7,36 @@
    [pokemon-api.application.use-cases.find-pokemon :as finding]
    [pokemon-api.application.use-cases.update-pokemon :as updating]
    [pokemon-api.application.use-cases.delete-pokemon :as deleting]
-
    [pokemon-api.application.use-cases.create-trainer :as trainer-creation]
-
-   [pokemon-api.infrastructure.http.handlers.catalog-handlers
-    :as catalog-handlers]
+   [pokemon-api.application.use-cases.create-capture :as capture-creation]
+   [pokemon-api.application.use-cases.add-pokemon-to-team :as team-addition]
+   [pokemon-api.application.use-cases.list-trainer-team :as team-listing]
+   [pokemon-api.infrastructure.http.routes.catalog-routes :as catalog-routes]
+   [pokemon-api.infrastructure.providers.poke-api-gateway :as pokeapi]
+   [pokemon-api.application.use-cases.register-trainer :as registration]
+   [pokemon-api.infrastructure.security.password :as password]
+   [pokemon-api.infrastructure.http.routes.auth-routes :as auth-routes]
    [pokemon-api.infrastructure.http.app :as http]))
 
 (defn make-app []
-
   (let [datasource (connection/make-datasource)
 
-        ;; init repo
-        repository
-        (postgres/->HoneySQLPokemonRepository datasource)
+        repository (postgres/->HoneySQLPokemonRepository datasource)
         
-        ;; use-cases - begin
-        list-fn
-        (fn [type-filter]
-          (listing/list-pokemon repository type-filter))
+        gateway (pokeapi/->PokeApiGateway)
 
-        create-fn
-        (fn [pokemon-data]
-          (creation/create-pokemon repository pokemon-data))
-
-        find-fn
-        (fn [id]
-          (finding/find-pokemon repository id))
-
-        update-fn
-        (fn [id pokemon]
-          (updating/update-pokemon repository id pokemon))
-
-        delete-fn
-        (fn [id]
-          (deleting/delete-pokemon repository id))
-        ;; use-cases - end
-
-        create-trainer-fn
-        (fn [trainer]
-          (trainer-creation/create-trainer repository trainer))
-                
-        ;; init handler
-        handlers
-        (catalog-handlers/make-handlers list-fn create-fn find-fn update-fn delete-fn create-trainer-fn)]
-
-    (http/make-app handlers)))
+        routes (catalog-routes/routes
+                (partial listing/list-pokemon repository)
+                (partial creation/create-pokemon repository)
+                (partial finding/find-pokemon repository)
+                (partial updating/update-pokemon repository)
+                (partial deleting/delete-pokemon repository)
+                (partial trainer-creation/create-trainer repository)
+                (partial capture-creation/create-capture repository gateway)
+                (partial team-addition/add-pokemon-to-team repository)
+                (partial team-listing/list-trainer-team repository))]
+    
+    (http/make-app
+     (into routes
+           (auth-routes/routes
+            (partial registration/register-trainer repository password/hash-password))))))

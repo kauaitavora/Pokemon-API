@@ -42,6 +42,15 @@
             (assoc pokemons id new-pokemon))))
       new-pokemon))
 
+  (find-or-create-pokemon [_ pokemon-data]
+    (let [candidate (pokemon/map->Pokemon (assoc pokemon-data :id (random-uuid)))
+          pokemons (swap! state
+                          (fn [pokemons]
+                            (if (some #(= (:name pokemon-data) (:name %)) (vals pokemons))
+                              pokemons
+                              (assoc pokemons (:id candidate) candidate))))]
+      (first (filter #(= (:name pokemon-data) (:name %)) (vals pokemons)))))
+
   (update-pokemon [this id pokemon]
     "update existing pokemon"
     (let [updated-pokemon (assoc pokemon :id id)]

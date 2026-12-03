@@ -1,30 +1,23 @@
-(ns pokemon-api.domain.entities.pokemon
-  (:require [malli.core :as m]))
+(ns pokemon-api.domain.entities.pokemon)
 
 (defrecord Pokemon [id name types])
 
-(def pokemon-type-schema
-  [:enum
-   "normal" "fire" "water" "electric" "grass" "ice"
+(def pokemon-types
+  ["normal" "fire" "water" "electric" "grass" "ice"
    "fighting" "poison" "ground" "flying" "psychic" "bug"
    "rock" "ghost" "dragon" "dark" "steel" "fairy"])
 
-(def pokemon-input-schema
-  [:map
-   [:name [:string {:min 1}]]
-   [:types [:vector {:min 1} pokemon-type-schema]]])
-
-(def pokemon-schema
-  (conj pokemon-input-schema [:id :uuid]))
-
-(def pokemon-filter-schema
-  [:maybe pokemon-type-schema])
+(defn valid-pokemon-type? [pokemon-type]
+  (boolean (some #{pokemon-type} pokemon-types)))
 
 (defn valid-pokemon-input? [data]
-  (m/validate pokemon-input-schema data))
-
-(defn valid-pokemon? [data]
-  (m/validate pokemon-schema data))
+  (and (map? data)
+       (string? (:name data))
+       (not (empty? (:name data)))
+       (vector? (:types data))
+       (not (empty? (:types data)))
+       (every? valid-pokemon-type? (:types data))))
 
 (defn valid-pokemon-filter? [type-filter]
-  (m/validate pokemon-filter-schema type-filter))
+  (or (nil? type-filter)
+      (valid-pokemon-type? type-filter)))

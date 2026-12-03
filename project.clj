@@ -16,6 +16,8 @@
                  [metosin/malli "0.19.1"]
                  ;; openapi / swagger ui
                  [fi.metosin/reitit-openapi "0.11.0-rc1"]
+                 ;; password hashing
+                 [buddy/buddy-hashers "2.0.167"]
                  ;; database
                  [com.github.seancorfield/next.jdbc "1.3.1093"]
                  [org.postgresql/postgresql "42.7.14"]

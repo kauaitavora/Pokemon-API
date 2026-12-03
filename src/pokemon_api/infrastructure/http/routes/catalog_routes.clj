@@ -1,61 +1,129 @@
 (ns pokemon-api.infrastructure.http.routes.catalog-routes
   (:require
-   [pokemon-api.domain.entities.pokemon :as pokemon]
+   [pokemon-api.infrastructure.schemas.pokemon-schema :as pokemon]
    [pokemon-api.infrastructure.schemas.trainer-schema :as trainer]))
 
-(defn routes [handlers]
+(defn routes
+  [list-pokemons create-pokemon find-pokemon
+   update-pokemon delete-pokemon create-trainer
+   create-capture add-pokemon-to-team list-trainer-team]
+
   [["/api/v1/pokemons"
     {:get
-     {:summary "List Pokemon"
-      :parameters
-      {:query [:map
-               [:type {:optional true} pokemon/pokemon-type-schema]]}
+     {:parameters
+      {:query pokemon/pokemon-query-schema}
+
       :responses
-      {200 {:description "Matching Pokémon"
-            :body [:vector pokemon/pokemon-schema]}}
-      :handler (:list-pokemons handlers)}
+      {200 {:body pokemon/pokemon-list-response-schema}}
+
+      :handler
+      (fn [request]
+        (let [type-filter (get-in request [:parameters :query :type])]
+          {:status 200
+           :body (list-pokemons type-filter)}))}
 
      :post
-     {:summary "Create a Pokemon"
-      :parameters
-      {:body pokemon/pokemon-input-schema}
+     {:parameters {:body pokemon/create-pokemon-schema}
+
       :responses
-      {201 {:description "Created Pokémon"
-            :body pokemon/pokemon-schema}}
-      :handler (:create-pokemon handlers)}}]
+      {201 {:body pokemon/pokemon-response-schema}}
+
+      :handler
+      (fn [request]
+        (let [data (get-in request [:parameters :body])]
+          {:status 201
+           :body (create-pokemon data)}))}}]
 
    ["/api/v1/pokemons/:id"
-    {:parameters
-     {:path [:map [:id :uuid]]}
+    {:parameters {:path pokemon/pokemon-path-schema}
 
      :get
-     {:summary "Find a Pokemon by ID"
-      :responses
-      {200 {:description "Requested Pokémon"
-            :body pokemon/pokemon-schema}}
-      :handler (:find-pokemon handlers)}
+     {:handler
+      (fn [request]
+        (let [id (get-in request [:parameters :path :id])]
+          {:status 200
+           :body (find-pokemon id)}))}
 
      :put
-     {:summary "Replace a Pokemon's details"
-      :parameters
-      {:body pokemon/pokemon-input-schema}
-      :responses
-      {200 {:description "Updated Pokemon"
-            :body pokemon/pokemon-schema}}
-      :handler (:update-pokemon handlers)}
+     {:parameters {:body pokemon/update-pokemon-schema}
+
+      :handler
+      (fn [request]
+        (let [id (get-in request [:parameters :path :id])
+              data (get-in request [:parameters :body])]
+          {:status 200
+           :body (update-pokemon id data)}))}
 
      :delete
-     {:summary "Delete a Pokemon"
-      :responses
-      {204 {:description "Pokemon deleted"}}
-      :handler (:delete-pokemon handlers)}}]
-   
+     {:handler
+      (fn [request]
+        (let [id (get-in request [:parameters :path :id])]
+          (delete-pokemon id)
+          {:status 204}))}}]
+
    ["/api/v1/trainers"
     {:post
-     {:summary "Create a trainer"
-      :parameters {:body trainer/trainer-input-schema}
+     {:parameters {:body trainer/trainer-input-schema}
+
       :responses
-      {201 {:description "Created trainer"
-            :body trainer/trainer-schema}}
-      :handler (:create-trainer handlers)}}] 
-])
+      {201 {:body trainer/trainer-response-schema}}
+
+      :handler
+      (fn [request]
+        (let [data (get-in request [:parameters :body])]
+          {:status 201
+           :body (create-trainer data)}))}}]
+
+   ["/api/v1/trainers/:id/captures"
+    {:post
+     {:parameters {:path trainer/trainer-path-schema
+                   :body trainer/capture-input-schema}
+
+      :responses {201 {:body trainer/capture-response-schema}
+                  400 {:body [:map [:error :string]]}
+                  404 {:body [:map [:error :string]]}
+                  502 {:body [:map [:error :string]]}}
+
+      :handler
+      (fn [request]
+        (try
+          {:status 201
+           :body (create-capture (get-in request [:parameters :path :id])
+                                 (get-in request [:parameters :body :pokemon-name]))}
+          (catch clojure.lang.ExceptionInfo error
+            (if-let [status ({:pokemon/invalid-data 400
+                              :pokemon/does-not-exist 404
+                              :pokeapi/unavailable 502
+                              :pokeapi/invalid-response 502}
+                             (:type (ex-data error)))]
+              {:status status :body {:error (.getMessage error)}}
+              (throw error)))))}}]
+
+   ["/api/v1/captures/:id/team"
+    {:put
+     {:parameters {:path trainer/capture-path-schema}
+
+      :responses {200 {:body trainer/capture-response-schema}
+                  404 {:body [:map [:error :string]]}
+                  409 {:body [:map [:error :string]]}}
+      :handler
+      (fn [request]
+        (try
+          {:status 200
+           :body (add-pokemon-to-team (get-in request [:parameters :path :id]))}
+          (catch clojure.lang.ExceptionInfo error
+            (case (:type (ex-data error))
+              :capture/does-not-exist {:status 404 :body {:error "Capture does not exist"}}
+              :team/full {:status 409 :body {:error (.getMessage error)}}
+              (throw error)))))}}]
+
+   ["/api/v1/trainers/:id/team"
+    {:get
+     {:parameters {:path trainer/trainer-path-schema}
+
+      :responses {200 {:body pokemon/pokemon-list-response-schema}}
+
+      :handler
+      (fn [request]
+        {:status 200
+         :body (list-trainer-team (get-in request [:parameters :path :id]))})}}]])
