@@ -14,7 +14,8 @@
       {:query pokemon/pokemon-query-schema}
 
       :responses
-      {200 {:body pokemon/pokemon-list-response-schema}}
+      {200 {:description "Operação realizada com sucesso"
+                       :body pokemon/pokemon-list-response-schema}}
 
       :handler
       (fn [request]
@@ -26,7 +27,8 @@
      {:parameters {:body pokemon/create-pokemon-schema}
 
       :responses
-      {201 {:body pokemon/pokemon-response-schema}}
+      {201 {:description "Recurso criado com sucesso"
+                       :body pokemon/pokemon-response-schema}}
 
       :handler
       (fn [request]
@@ -38,7 +40,11 @@
     {:parameters {:path pokemon/pokemon-path-schema}
 
      :get
-     {:handler
+     {:responses {200 {:description "Pokémon encontrado"
+                       :body [:maybe pokemon/pokemon-response-schema]}
+                  400 {:description "ID inválido"
+                       :body [:map [:error :string]]}}
+      :handler
       (fn [request]
         (let [id (get-in request [:parameters :path :id])]
           {:status 200
@@ -46,6 +52,12 @@
 
      :put
      {:parameters {:body pokemon/update-pokemon-schema}
+      :responses {200 {:description "Pokémon atualizado"
+                       :body pokemon/pokemon-response-schema}
+                  400 {:description "Dados de entrada inválidos"
+                       :body [:map [:error :string]]}
+                  404 {:description "Pokémon não encontrado"
+                       :body [:map [:error :string]]}}
 
       :handler
       (fn [request]
@@ -55,7 +67,13 @@
            :body (update-pokemon id data)}))}
 
      :delete
-     {:handler
+     {:responses {204 {:description "Pokémon removido"
+                       :body :nil}
+                  400 {:description "ID inválido"
+                       :body [:map [:error :string]]}
+                  404 {:description "Pokémon não encontrado"
+                       :body [:map [:error :string]]}}
+      :handler
       (fn [request]
         (let [id (get-in request [:parameters :path :id])]
           (delete-pokemon id)
@@ -65,10 +83,14 @@
     {:post
      {:parameters {:path trainer/trainer-path-schema
                    :body trainer/capture-input-schema}
-      :responses {201 {:body trainer/capture-response-schema}
-                  400 {:body [:map [:error :string]]}
-                  404 {:body [:map [:error :string]]}
-                  502 {:body [:map [:error :string]]}}
+      :responses {201 {:description "Recurso criado com sucesso"
+                       :body trainer/capture-response-schema}
+                  400 {:description "Dados de entrada inválidos"
+                       :body [:map [:error :string]]}
+                  404 {:description "Recurso não encontrado"
+                       :body [:map [:error :string]]}
+                  502 {:description "Falha ao consultar a PokéAPI"
+                       :body [:map [:error :string]]}}
       :handler
       (fn [request]
         {:status 201
@@ -79,9 +101,12 @@
     {:put
      {:parameters {:path trainer/capture-path-schema}
 
-      :responses {200 {:body trainer/capture-response-schema}
-                  404 {:body [:map [:error :string]]}
-                  409 {:body [:map [:error :string]]}}
+      :responses {200 {:description "Operação realizada com sucesso"
+                       :body trainer/capture-response-schema}
+                  404 {:description "Recurso não encontrado"
+                       :body [:map [:error :string]]}
+                  409 {:description "Conflito com o estado atual do recurso"
+                       :body [:map [:error :string]]}}
       :handler
       (fn [request]
         {:status 200
@@ -91,7 +116,8 @@
     {:get
      {:parameters {:path trainer/trainer-path-schema}
 
-      :responses {200 {:body pokemon/pokemon-list-response-schema}}
+      :responses {200 {:description "Operação realizada com sucesso"
+                       :body pokemon/pokemon-list-response-schema}}
 
       :handler
       (fn [request]

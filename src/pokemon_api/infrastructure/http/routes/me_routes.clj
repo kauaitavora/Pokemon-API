@@ -12,11 +12,16 @@
     ["/catch"
      {:post
       {:parameters {:body trainer/capture-input-schema}
-       :responses {201 {:body trainer/capture-response-schema}
-                   400 {:body [:map [:error :string]]}
-                   401 {:body [:map [:error :string]]}
-                   404 {:body [:map [:error :string]]}
-                   502 {:body [:map [:error :string]]}}
+       :responses {201 {:description "Recurso criado com sucesso"
+                       :body trainer/capture-response-schema}
+                   400 {:description "Dados de entrada inválidos"
+                       :body [:map [:error :string]]}
+                   401 {:description "Credenciais ou token ausentes, inválidos ou expirados"
+                       :body [:map [:error :string]]}
+                   404 {:description "Recurso não encontrado"
+                       :body [:map [:error :string]]}
+                   502 {:description "Falha ao consultar a PokéAPI"
+                       :body [:map [:error :string]]}}
        :handler
        (fn [request]
          {:status 201
@@ -26,9 +31,12 @@
     ["/:captureId"
      {:delete
       {:parameters {:path [:map [:captureId :uuid]]}
-       :responses {204 {:body :nil}
-                   401 {:body [:map [:error :string]]}
-                   404 {:body [:map [:error :string]]}}
+       :responses {204 {:description "Recurso removido com sucesso"
+                       :body :nil}
+                   401 {:description "Credenciais ou token ausentes, inválidos ou expirados"
+                       :body [:map [:error :string]]}
+                   404 {:description "Recurso não encontrado"
+                       :body [:map [:error :string]]}}
        :handler
        (fn [request]
          (release-pokemon (get-in request [:identity :trainer-id])
