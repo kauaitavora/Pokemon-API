@@ -6,12 +6,14 @@
    [pokemon-api.application.use-cases.list-pokemons :as listing]
    [pokemon-api.application.use-cases.create-pokemon :as creation]
    [pokemon-api.application.use-cases.find-pokemon :as finding]
+   [pokemon-api.application.use-cases.search-pokemon :as searching]
    [pokemon-api.application.use-cases.update-pokemon :as updating]
    [pokemon-api.application.use-cases.delete-pokemon :as deleting]
    [pokemon-api.application.use-cases.create-capture :as capture-creation]
    [pokemon-api.application.use-cases.add-pokemon-to-team :as team-addition]
    [pokemon-api.application.use-cases.list-trainer-team :as team-listing]
    [pokemon-api.infrastructure.http.routes.catalog-routes :as catalog-routes]
+   [pokemon-api.infrastructure.http.routes.pokedex-routes :as pokedex-routes]
    [pokemon-api.infrastructure.gateways.poke-api-gateway :as pokeapi]
    [pokemon-api.application.use-cases.register-trainer :as registration]
    [pokemon-api.application.use-cases.login-trainer :as login]
@@ -31,6 +33,9 @@
          gateway (pokeapi/->PokeApiGateway)
 
          hash-provider (hashing/->Argon2HashProvider)
+
+         pokedex-routes (pokedex-routes/routes
+                         (partial searching/search-pokemon gateway))
 
          catalog-routes (catalog-routes/routes
                          (partial listing/list-pokemon repository)
@@ -55,4 +60,4 @@
                     (partial release/release-pokemon repository))]
 
      (http/make-app
-      (into [] (concat catalog-routes auth-routes me-routes))))))
+      (into [] (concat catalog-routes pokedex-routes auth-routes me-routes))))))

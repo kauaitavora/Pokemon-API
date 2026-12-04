@@ -16,7 +16,7 @@
                          :when (contains? #{"get" "post" "put" "patch" "delete" "options" "head"} method)]
                      [path method operation])]
     (is (= 200 (:status response)))
-    (is (= 12 (count operations)))
+    (is (= 13 (count operations)))
     (doseq [[path method operation] operations]
       (is (seq (get operation "responses")) (str method " " path))
       (doseq [[status result] (get operation "responses")]
