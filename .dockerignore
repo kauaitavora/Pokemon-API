@@ -1,0 +1,14 @@
+.git
+.codex
+.agents
+.lsp
+.clj-kondo
+.env
+.env.*
+target
+classes
+checkouts
+test
+*.jar
+**/*~
+**/.#*

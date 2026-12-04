@@ -5,7 +5,7 @@
 
 (defn create-pokemon [repository pokemon]
   (when-not (pokemon/valid-pokemon-input? pokemon)
-        (throw
-      (ex-info "Invalid pokemon data"
-               {:type :pokemon/invalid-data})))
+    (throw
+      (ex-info "Invalid pokemon data" {:type :pokemon/invalid-data})))
+
   (repo/create-pokemon repository pokemon))

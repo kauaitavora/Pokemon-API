@@ -4,7 +4,7 @@
 (defn make-datasource []
   (jdbc/get-datasource
     {:dbtype "postgresql"
-     :host "localhost"
+     :host (or (System/getenv "DB_HOST") "localhost")
      :port 5432
      :dbname "pokemon_api"
      :user (System/getenv "DB_USER")

@@ -5,8 +5,7 @@
   (let [capture (repo/find-capture-by-id repository capture-id)]
 
     (when-not capture
-      (throw (ex-info "Capture does not exist"
-                      {:type :capture/does-not-exist :id capture-id})))
+      (throw (ex-info "Capture does not exist" {:type :capture/does-not-exist :id capture-id})))
 
     (if (:team capture)
       {:id capture-id}
@@ -14,7 +13,6 @@
       (let [trainer-id (:trainer-id capture)
             team (repo/list-trainer-team repository trainer-id)]
         (when (>= (count team) 6)
-          (throw (ex-info "A trainer's team can contain only 6 captures"
-                          {:type :team/full :trainer-id trainer-id})))
+          (throw (ex-info "A trainer's team can contain only 6 captures" {:type :team/full :trainer-id trainer-id})))
 
         (repo/add-pokemon-to-team repository capture-id)))))

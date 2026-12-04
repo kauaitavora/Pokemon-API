@@ -5,7 +5,6 @@
 
 (defn list-pokemon [repository type-filter]
   (when-not (pokemon/valid-pokemon-filter? type-filter)
-        (throw
-      (ex-info "Invalid pokemon filter"
-               {:type :pokemon/invalid-filter})))
+    (throw
+      (ex-info "Invalid pokemon filter" {:type :pokemon/invalid-filter})))
   (repo/list-all-pokemons repository type-filter))

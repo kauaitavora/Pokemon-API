@@ -85,21 +85,24 @@
       (require-existing row id :pokemon)
       nil))
 
-  (create-trainer [_ trainer-data]
-    (query-one datasource
-               (-> (h/insert-into :trainers)
-                   (h/values [{:name (:name trainer-data)}])
-                   (h/returning :id :name))))
-
   (register-trainer [_ trainer-data]
     (or (query-one datasource
                    (-> (h/insert-into :trainers)
-                       (h/values [trainer-data])
-                       (h/on-conflict :email)
+                       (h/values [{:name (:username trainer-data)
+                                   :password-hash (:password-hash trainer-data)}])
+                       (h/on-conflict :name)
                        (h/do-nothing)
-                       (h/returning :id :name :email)))
-        (throw (ex-info "Email is already registered"
-                        {:type :trainer/email-already-exists}))))
+                       (h/returning :id [:name :username])))
+        (throw (ex-info "Username is already registered" {:type :trainer/username-already-exists}))))
+
+  (find-trainer-by-username [_ username]
+    (when-let [row (query-one datasource
+                             (-> (h/select :id :name :password-hash)
+                                 (h/from :trainers)
+                                 (h/where [:= :name username])))]
+      {:id (:id row)
+       :username (:name row)
+       :password-hash (:password_hash row)}))
 
   (delete-trainer [_ trainer-id]
     (let [row
@@ -118,11 +121,12 @@
                                :team false}])
                    (h/returning :id))))
 
-  (delete-capture [_ capture-id]
+  (delete-capture [_ trainer-id capture-id]
     (let [row
           (query-one datasource
                      (-> (h/delete-from :captures)
-                         (h/where [:= :id capture-id])
+                         (h/where [:and [:= :id capture-id]
+                                        [:= :trainer-id trainer-id]])
                          (h/returning :id)))]
       (require-existing row capture-id :capture)))
 

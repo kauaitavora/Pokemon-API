@@ -1,0 +1,1 @@
+["^ ","~$wrap-security-headers",["^ ","~:row",5,"~:col",1,"~:fixed-arities",["~#set",[1]],"~:name","^0","~:ns","~$pokemon-api.infrastructure.http.middleware.security-headers","~:top-ns","^7","~:type","~:fn"],"~:filename","/Users/kauaitavora/Documents/pokemon-api/src/pokemon_api/infrastructure/http/middleware/security_headers.clj"]

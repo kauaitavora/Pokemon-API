@@ -6,6 +6,5 @@
 (defn update-pokemon [repository id pokemon]
   (when-not (pokemon/valid-pokemon-input? pokemon)
       (throw
-        (ex-info "Invalid pokemon data"
-         {:type :pokemon/invalid-data})))
+        (ex-info "Invalid pokemon data" {:type :pokemon/invalid-data})))
   (repo/update-pokemon repository id pokemon))

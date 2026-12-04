@@ -5,7 +5,8 @@
             [pokemon-api.infrastructure.database.postgres.honeysql-pokemon-repository :as postgres]
             [pokemon-api.infrastructure.database.postgres.postgresql-connection :as connection]
             [pokemon-api.domain.gateways.pokeapi-gateway :as gateway]
-            [pokemon-api.infrastructure.providers.poke-api-gateway :as provider]
+            [pokemon-api.infrastructure.gateways.poke-api-gateway :as provider]
+            [buddy.sign.jwt :as jwt]
             [pokemon-api.main.system :as system]))
 
 (deftest team-routes-through-system
@@ -41,12 +42,18 @@
                                         (find-pokemon-by-name [_ name]
                                           (is (= "pikachu" name))
                                           {:name name :types ["electric"]})))]
-              (system/make-app))
+              (system/make-app "test-secret-with-at-least-32-bytes-long"))
         request (fn [method uri]
                   (update (app {:request-method method :uri uri}) :body
                           #(json/read-value (slurp %) json/keyword-keys-object-mapper)))]
     (is (= 201 (:status (app {:request-method :post
-                             :uri (str "/api/v1/trainers/" trainer-id "/captures")
+                             :uri "/api/v1/me/team/catch"
+                             :headers {"content-type" "application/json"
+                                       "authorization" (str "Bearer " (jwt/sign {:sub (str trainer-id) :exp (+ (.getEpochSecond (java.time.Instant/now)) 900)} "test-secret-with-at-least-32-bytes-long" {:alg :hs256}))}
+                             :body (java.io.ByteArrayInputStream.
+                                    (.getBytes "{\"pokemon-name\":\"pikachu\"}" "UTF-8"))}))))
+    (is (= 201 (:status (app {:request-method :post
+                             :uri (str "/api/v1/trainers/" full-trainer-id "/captures")
                              :headers {"content-type" "application/json"}
                              :body (java.io.ByteArrayInputStream.
                                     (.getBytes "{\"pokemon-name\":\"pikachu\"}" "UTF-8"))}))))
@@ -55,10 +62,11 @@
     (let [response (request :get (str "/api/v1/trainers/" trainer-id "/team"))]
       (is (= 200 (:status response)))
       (is (= [{:id (str pokemon-id) :name "Pikachu" :types ["electric"]}] (:body response))))
-    (is (= [[:capture trainer-id pokemon-id] [:list trainer-id] [:add capture-id] [:list trainer-id]] @calls))
+    (is (= [[:capture trainer-id pokemon-id] [:capture full-trainer-id pokemon-id]
+            [:list trainer-id] [:add capture-id] [:list trainer-id]] @calls))
     (is (= 404 (:status (request :put (str "/api/v1/captures/" missing-id "/team")))))
     (let [response (request :put (str "/api/v1/captures/" full-team-id "/team"))]
       (is (= 409 (:status response)))
-      (is (= {:error "A trainer's team can contain at most 6 captures"} (:body response))))
+      (is (= {:error "A trainer's team can contain only 6 captures"} (:body response))))
     (is (= 400 (:status (request :put "/api/v1/captures/invalid/team"))))
     (is (= 400 (:status (request :get "/api/v1/trainers/invalid/team"))))))

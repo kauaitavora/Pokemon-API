@@ -1,0 +1,1 @@
+["^ ","~$catch-uses-authenticated-trainer",["^ ","~:row",8,"~:col",1,"~:fixed-arities",["~#set",[0]],"~:name","^0","~:ns","~$pokemon-api.infrastructure.http.catch-routes-test","~:top-ns","^7","~:arities",["^ ","~i0",["^ ","~:ret","~:boolean","~:arglist-str","[]"]]],"~:filename","/Users/kauaitavora/Documents/pokemon-api/test/pokemon_api/infrastructure/http/catch_routes_test.clj"]

@@ -5,6 +5,5 @@
 
 (defn create-trainer [repository data]
   (when-not (trainer/valid-trainer-input? data)
-    (throw (ex-info "Invalid trainer data"
-      {:type :trainer/invalid-data})))
+    (throw (ex-info "Invalid trainer data" {:type :trainer/invalid-data})))
   (repo/create-trainer repository data))
